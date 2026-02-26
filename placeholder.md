@@ -1,0 +1,1 @@
+If you have been redirected to this page by a function definition, it means no notation has yet been made for said function.
