@@ -1,7 +1,10 @@
-### Central-Authorization-Tool
-Well, you are checking out documentation, but what is this tool exactly? This is the back end of an authentication application which checks if people are authorized to do what they are trying to do. This application is here so it 
+*This wiki is currently being worked on*
 
-#### This wiki includes the following:
-* placeholder, this directory is used if a page has not yet been written for a specific function
+## Central-Authorization-Tool
+Welcome to the documentation of the Central-Authorization-Tool
 
-*This wiki is a work in progress but I will add stuff soon*
+### About this tool
+This tool is a way to centrally authenticate users so any user is able to use all software even when they are on another site. This tool also makes it possible to have multiple databases, so it can also keep authentication seperate, just bundling particular projects.
+
+### Contents
+* [Versions](https://github.com/JenteVM/Central-Authorization-Tool/wiki/Versions/): Denotes all versions and what was included in them.
