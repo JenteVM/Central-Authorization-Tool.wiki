@@ -2,7 +2,7 @@
 Here you will find all versions and what was included in that version.
 
 ### V0
-Version 0 is the beta version, with this application not yet being stable (following SemVer versioning). Documentation from this version is visible at [V0](https://github.com/JenteVM/Central-Authorization-Tool/wiki/V0/)
+Version 0 is the beta version, with this application not yet being stable (following SemVer versioning).
 
 #### V0.4
 Version 0.4 is the version in which documentation was added along with some patchches. The big ones being the following: 
