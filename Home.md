@@ -6,4 +6,4 @@ This tool is a way to centrally authenticate users so any user is able to use al
 ### Contents
 * [Versions](https://github.com/JenteVM/Central-Authorization-Tool/wiki/Versions/): Denotes all versions and what was added in them.
 * [API resources](https://github.com/JenteVM/Central-Authorization-Tool/wiki/API/): Denotes all the current API endpoints and what CRUD operations can be performed there.
-* [Functions](https://github.com/JenteVM/Central-Authorization-Tool/wiki/Functions/): Denotes all functions and what they do. Also includes some extra definitions (like some classes)
+* [Functions](https://github.com/JenteVM/Central-Authorization-Tool/wiki/Functions/): Denotes all functions and what they do. Also includes the db models used.
