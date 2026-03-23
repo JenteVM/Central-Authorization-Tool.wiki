@@ -1,5 +1,3 @@
-# API
-
 Here you will find all API endpoints and requirements.
 
 ---
