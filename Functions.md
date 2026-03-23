@@ -1,5 +1,3 @@
-# Functions
-
 This page denotes all functions and what they do.  
 Functions are grouped by file.
 
