@@ -1,5 +1,3 @@
-# Models
-
 Here the Registry- and UserModel are denoted, these are the way data is stored in the db.
 
 ---
