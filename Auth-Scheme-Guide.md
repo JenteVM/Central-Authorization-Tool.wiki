@@ -6,16 +6,19 @@ The scheme is evaluated by:
 
 ---
 
-## What is it?
+<details>
+  <summary><strong>1) What is this scheme?</strong></summary>
+
 Each registry entry stores a `user_auth_scheme` JSON object. This object dictates:
 - which auth levels can perform actions
 - how allow/ban lists work
 - how hierarchy rules are applied (when enabled)
 - how string-based auth levels can be translated to integers (when `notation` is `string`)
 
----
+</details>
 
-## Notation
+<details>
+  <summary><strong>2) Notation (integer vs string)</strong></summary>
 
 | Key | Allowed values | Meaning |
 |---|---|---|
@@ -23,12 +26,13 @@ Each registry entry stores a `user_auth_scheme` JSON object. This object dictate
 
 If `notation` is `string`, a `translation_key` must exist to convert string levels to integers during validation.
 
----
+</details>
 
-## Translation (string notation)
+<details>
+  <summary><strong>3) Translation key (string notation)</strong></summary>
 
-### When do you need translation?
-You need translation when you want to store user `auth_level` values as strings (example: `"user"`, `"admin"`, `"superadmin"`) instead of numeric levels.
+### When do you need translation_key?
+You need `translation_key` when you want to store user `auth_level` values as strings (example: `"user"`, `"admin"`, `"superadmin"`) instead of numeric levels.
 
 In that case:
 - Set `"notation": "string"`
@@ -71,17 +75,19 @@ Example:
 ```
 
 Notes:
-- Your users can now have `auth_level="admin"` (string), and the tool will translate it to `5` internally.
+- Users can store `auth_level="admin"` (string), and the tool will translate it to `5` internally.
 - The allow/ban lists in the scheme can be written in the same notation (string notation), and will also be translated.
 
 ### Common mistakes
-- Missing `translation_key` while `notation` is `string` (will cause errors).
+- Missing `translation_key` while `notation` is `string`.
 - Having a user auth level string that is not present in `translation_key`.
 - Mixing integer and string notation in the same scheme.
 
----
+</details>
 
-## Core rule fields
+<details>
+  <summary><strong>4) Core rule fields (allow/ban/bounds)</strong></summary>
+
 These fields appear in location blocks (returned by `unpack_settings(...)`):
 
 | Field | Type | Meaning |
@@ -96,10 +102,12 @@ Notes:
 - `allow` / `ban` can be `null` or `[]`.
 - In `string` notation, values are translated using `translation_key`.
 
----
+</details>
 
-## Fallback resolution (primary → fallback → else)
-When validating a permission, the code attempts to resolve keys in this order:
+<details>
+  <summary><strong>5) Fallback resolution (primary → fallback → else)</strong></summary>
+
+When validating a permission, the code attempts to resolve keys in this order.
 
 ### Application keys
 1. `primary_application` (example: `central_authorization_tool`)
@@ -113,9 +121,11 @@ When validating a permission, the code attempts to resolve keys in this order:
 
 If required keys are missing and no `else` exists at that level, validation aborts with a server/config error.
 
----
+</details>
 
-## Exceptions (`except`)
+<details>
+  <summary><strong>6) Exceptions (except)</strong></summary>
+
 `except` can appear at multiple levels. If a user’s auth level is in `except`, the action is allowed even if other checks would deny it.
 
 Where exceptions can exist:
@@ -123,9 +133,11 @@ Where exceptions can exist:
 - per-application
 - hierarchy blocks
 
----
+</details>
 
-## Hierarchy (optional)
+<details>
+  <summary><strong>7) Hierarchy (optional)</strong></summary>
+
 Hierarchy is only evaluated when `validate_actions(..., use_hierarchy=True, ...)` is used.
 
 ### hierarchy.main
@@ -142,15 +154,14 @@ The code supports `self` expressions like:
 - `self+1`
 - `self-2`
 
----
+</details>
 
-## Scheme structure (inline / layered view)
+<details>
+  <summary><strong>8) Scheme structure (inline / layered view)</strong></summary>
 
 This section shows how the scheme is layered, from the outermost keys down to a specific location.
 
-### Minimal scheme (shown with layers)
-
-#### 1) The raw JSON (minimal integer template)
+### 1) The raw JSON (minimal integer template)
 ```json
 {
   "notation": "integer",
@@ -173,7 +184,7 @@ This section shows how the scheme is layered, from the outermost keys down to a 
 }
 ```
 
-#### 2) Layer pointers (what each block represents)
+### 2) Layer pointers (what each block represents)
 ```text
 {
   "notation": "integer",
@@ -208,23 +219,130 @@ This section shows how the scheme is layered, from the outermost keys down to a 
 ```
 
 ### How to read the layers (practical meaning)
-- **Registry-level (`except`)**: overrides everything. If the user’s auth level is in this list, the action is allowed.
+- **Registry-level (`except`)**: overrides everything.
 - **Application block**: chosen by `primary_application → fallback_application → else`.
 - **Application-level (`except`)**: overrides rules within that chosen application.
 - **Location block**: chosen by `primary_location → fallback_location → else`.
-- **Location rule fields** (`bigger_than`, `smaller_than`, `allow`, `ban`): determine whether an action is allowed.
-- **Hierarchy block**: only relevant when a call uses hierarchy mode (acting on another user / comparing against a target).
+- **Location rule fields** determine whether an action is allowed.
+- **Hierarchy block** is only relevant when a call uses hierarchy mode.
 
----
+</details>
 
-## Everything put together (practical guide)
+<details>
+  <summary><strong>9) Translation scheme (migration / renaming guide)</strong></summary>
+
+This section explains the `translation` mapping used when patching a registry entry (for example in `patch_registry_entry(..., translation=...)`).
+
+### Important: translation scheme ≠ translation_key
+These are different:
+
+#### 1) translation_key (inside the auth scheme)
+Used only when `notation` is `string`.  
+It maps **name → integer** so the backend can compare levels numerically.
+
+Example:
+```json
+{
+  "banned": "0",
+  "user": "1",
+  "moderator": "3",
+  "admin": "5",
+  "superadmin": "10"
+}
+```
+
+#### 2) translation (translation scheme, used during patching)
+Used when you change how auth levels are stored and you need to update existing users.  
+It maps **old stored auth_level → new stored auth_level**.
+
+Example (renaming strings):
+```json
+{
+  "admin": "administrator",
+  "superadmin": "root"
+}
+```
+
+Example (integer → string migration):
+```json
+{
+  "0": "banned",
+  "1": "user",
+  "3": "moderator",
+  "5": "admin",
+  "10": "superadmin"
+}
+```
+
+### When should you use a translation scheme?
+Use it when:
+- you rename string auth levels (example: `"admin"` → `"administrator"`)
+- you switch from integer auth levels to string auth levels
+- you switch from string auth levels to integer auth levels (less common)
+
+If you are not changing stored user auth levels, you do not need translation.
+
+### What the backend does with translation
+When `translation` is provided during a registry patch:
+- the backend iterates all users in the user database
+- for each user, it tries to replace their current auth level:
+  - `user.auth_level = translation[str(user.auth_level)]`
+  - if the user’s value is not found in the mapping, it is left unchanged
+
+So: translation only changes values that you explicitly map.
+
+### Recommended “what to do” steps (safe workflow)
+
+#### Case A — You are only renaming string levels
+1. Update your **auth scheme**:
+   - keep `notation: "string"`
+   - update `translation_key` to include the new names
+2. Create a **translation scheme**:
+```json
+{
+  "admin": "administrator"
+}
+```
+3. Patch the registry entry with:
+   - `auth_scheme` = updated auth scheme JSON
+   - `translation` = mapping above
+4. Verify:
+   - check some users and confirm permissions still work
+
+#### Case B — You are migrating integer → string
+1. Decide your final naming + numeric meaning (build `translation_key` first).
+2. Update the auth scheme:
+   - set `notation: "string"`
+   - add `translation_key`
+3. Create a translation scheme converting old integers to new names:
+```json
+{
+  "0": "banned",
+  "1": "user",
+  "3": "moderator",
+  "5": "admin",
+  "10": "superadmin"
+}
+```
+4. Patch the registry entry with both `auth_scheme` and `translation`.
+5. Verify users now store string auth levels and you did not softlock.
+
+### Common mistakes
+- Updating `notation` to `"string"` but forgetting `translation_key`.
+- Mapping to names that do not exist in `translation_key`.
+- Only partially mapping old levels (unmapped levels stay unchanged).
+
+</details>
+
+<details>
+  <summary><strong>10) Everything put together (practical steps)</strong></summary>
 
 This section is meant to be a "do this" walkthrough.
 
 ### Step 1: choose how you store auth levels
 Pick one:
-- **Integer auth levels** (simpler): users store `auth_level` like `1`, `5`, `10`
-- **String auth levels** (more readable): users store `auth_level` like `"user"`, `"admin"`, `"superadmin"` and you provide `translation_key`
+- **Integer auth levels**: users store `auth_level` like `1`, `5`, `10`
+- **String auth levels**: users store `auth_level` like `"user"`, `"admin"`, `"superadmin"` and you provide `translation_key`
 
 ### Step 2: define global defaults
 At the top level of the scheme, always define:
@@ -235,41 +353,28 @@ At the top level of the scheme, always define:
 ### Step 3: define application rules
 Inside your application block (or `else` fallback), define:
 - `allow_key`: permission rules for each location (endpoint/action)
-- (optional) `hierarchy`: rules for acting on other users (patch/delete/etc.)
+- (optional) `hierarchy`: rules for acting on other users
 
 ### Step 4: add locations you actually check in code
-In `validate_actions(...)`, your code checks a location using:
-- `primary_location`
-- `fallback_location`
-- `else`
-
-So for each “action” you want to guard, add a matching location key under `allow_key`.
-
-Example locations used by the backend include:
-- `registry_patch_user_auth_scheme`
-- `registry_patch`
-(and any other locations you pass to `validate_actions`)
+For each action you validate in `validate_actions(...)`, add that location key under `allow_key`.  
+Remember: `primary_location → fallback_location → else`.
 
 ### Step 5: test with real users
-1. Create at least one admin-level user.
-2. Verify admin can still perform critical actions after changes.
-3. If changing the scheme or auth levels, watch for softlock protection.
+- Create at least one admin-level user.
+- Verify admin can still perform critical actions after changes.
 
 ### Step 6: avoid softlocks
-Some operations will be prevented if they would result in *no remaining user* with critical permissions (softlock prevention).  
-If you get blocked, it usually means your scheme does not allow any remaining user to do:
-- `registry_patch_user_auth_scheme`
+Some operations will be prevented if they would result in no remaining user with critical permissions.
 
----
+</details>
 
-## Examples (pick one)
+<details>
+  <summary><strong>11) Examples (pick one)</strong></summary>
 
 This section contains complete example schemes you can copy/paste and modify.
 
 <details>
   <summary><strong>Example A — Minimal integer scheme (admin-only default)</strong></summary>
-
-Use this if you want “only users above a certain level can do anything unless you override locations”.
 
 ```json
 {
@@ -294,17 +399,12 @@ Use this if you want “only users above a certain level can do anything unless 
 ```
 
 **Inline explanation**
-- `notation=integer`: users store `auth_level` as numbers.
-- `bigger_than="4"`: users with level `5+` are allowed by default.
-- All locations fall back to this default unless overridden.
+- `bigger_than="4"` allows `5+` by default.
 
 </details>
 
 <details>
   <summary><strong>Example B — “Admin and above” (safe pattern)</strong></summary>
-
-Use this when you want to avoid the “strictly greater than” gotcha.  
-This explicitly includes admin, and also allows higher levels.
 
 ```json
 {
@@ -329,16 +429,13 @@ This explicitly includes admin, and also allows higher levels.
 ```
 
 **Inline explanation**
-- `allow: ["5"]` includes exactly level `5` (admin).
-- `bigger_than: "5"` includes anything higher than admin.
-- Together: “admin and above”.
+- `allow: ["5"]` includes admin.
+- `bigger_than: "5"` includes levels above admin too.
 
 </details>
 
 <details>
   <summary><strong>Example C — String notation + translation_key</strong></summary>
-
-Use this if you want readable auth levels like `"user"`, `"admin"`, `"superadmin"`.
 
 ```json
 {
@@ -369,18 +466,12 @@ Use this if you want readable auth levels like `"user"`, `"admin"`, `"superadmin
 ```
 
 **Inline explanation**
-- Users can store `auth_level="admin"` (string).
-- The tool translates it to `5` internally.
-- `allow: ["admin"]` includes admin.
-- `bigger_than: "admin"` includes superadmin too.
-- Together: “admin and above”, plus banning `"banned"`.
+- Stores user auth levels as strings but compares them numerically using `translation_key`.
 
 </details>
 
 <details>
   <summary><strong>Example D — Per-location rules (override a single action)</strong></summary>
-
-Use this if you want a strict default but allow/deny one specific location explicitly.
 
 ```json
 {
@@ -410,46 +501,12 @@ Use this if you want a strict default but allow/deny one specific location expli
 }
 ```
 
-**Inline explanation**
-- Default: “admin and above”.
-- But for `registry_patch_user_auth_scheme`: only allow auth level `10`.
+</details>
 
 </details>
 
 <details>
-  <summary><strong>Example E — Using ban to block a specific level</strong></summary>
-
-```json
-{
-  "notation": "integer",
-  "except": [],
-  "else": {
-    "except": [],
-    "allow_key": {
-      "else": {
-        "bigger_than": "1",
-        "smaller_than": null,
-        "allow": [],
-        "ban": ["3"]
-      }
-    },
-    "hierarchy": {
-      "main": "bigger_than",
-      "except": []
-    }
-  }
-}
-```
-
-**Inline explanation**
-- Allows users with auth level `2+` by default.
-- But blocks auth level `3` explicitly.
-
-</details>
-
----
-
-## Troubleshooting
+  <summary><strong>12) Troubleshooting</strong></summary>
 
 <details>
   <summary><strong>“Invalid settings” / abort(500) errors</strong></summary>
@@ -470,5 +527,7 @@ If `notation` is `string`, make sure:
 - user `auth_level` values match keys in `translation_key`
 - the resulting translation values are valid integers
 - your scheme values (allow/ban/bounds) are consistent with string notation
+
+</details>
 
 </details>
