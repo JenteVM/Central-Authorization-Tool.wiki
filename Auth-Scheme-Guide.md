@@ -1,5 +1,3 @@
-# Auth Scheme Guide
-
 This page explains the JSON format used in `RegistryModel.user_auth_scheme` to validate permissions and hierarchy.
 
 ---
