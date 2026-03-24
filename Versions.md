@@ -1,6 +1,16 @@
 Here you will find all versions and what was included in that version.
 
 ---
+## V1
+Version 1 is the release of this application. It should now be stable enough for use.
+
+#### V1.0
+Version 1.0 features the version bump.
+
+**changes**
+1. Version bump
+2. clarified the Readme.md and Security.md
+3. clarified 1 error code
 
 ## V0
 Version 0 is the beta version, with this application not yet being stable (following SemVer versioning).
